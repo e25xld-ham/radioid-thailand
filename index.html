@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Thai RadioID Downloader</title>
-<meta name="description" content="ดาวน์โหลดรายชื่อ DMR ID ประเทศไทยล่าสุดจาก RadioID.net เป็น CSV ทั่วไปหรือไฟล์พร้อมนำเข้า AnyTone D878UV/D578UV" />
+<title>RadioID Downloader</title>
+<meta name="description" content="ดาวน์โหลดรายชื่อ DMR ID ทั่วโลกและประเทศไทยจาก RadioID.net เป็น CSV ทั่วไปหรือไฟล์พร้อมนำเข้า AnyTone D878UV/D578UV" />
 <link rel="stylesheet" href="assets/style.css" />
 <link rel="stylesheet" href="assets/formats.css" />
 </head>
-<body>
+<body class="global">
 <div class="page">
   <header class="hero">
     <div class="hero-topline">
-      <div class="brand-chip">520</div>
+      <div class="brand-chip">DX</div>
       <div class="worker-mini" id="worker-mini" data-state="checking">
         <span class="worker-dot"></span>
         <div><strong id="worker-mini-label">CHECKING</strong><span>Cloudflare Worker</span></div>
@@ -20,13 +20,47 @@
     </div>
 
     <div class="hero-copy">
-      <p class="eyebrow">THAILAND DMR DATABASE EXPORT TOOL</p>
-      <h1>Thai RadioID <span>Downloader</span></h1>
-      <p class="hero-subtitle">ดาวน์โหลดรายชื่อ DMR ID ประเทศไทยล่าสุดจาก RadioID.net</p>
-      <p class="release-badge">Release 2026.08</p>
+      <p class="eyebrow">WORLDWIDE DMR DATABASE EXPORT TOOL</p>
+      <h1>RadioID <span>Downloader</span></h1>
+      <p class="hero-subtitle">ดาวน์โหลดรายชื่อ DMR ID ทั่วโลกและประเทศไทยจาก RadioID.net</p>
+      <p class="release-badge">Release 2026.12</p>
     </div>
 
-    <section class="hero-actions format-actions" aria-label="การดำเนินการหลัก">
+    <style>
+.scopes{display:flex;gap:6px;background:#06111d;padding:5px;border:1px solid var(--border);border-radius:15px;margin:18px auto;max-width:510px}
+.scopes button,#world button,#world a,#world select{border-radius:10px;padding:12px 14px;color:var(--text);font:inherit;font-weight:600;border:1px solid var(--border);background:#142c45;cursor:pointer;text-decoration:none}
+.scopes button{flex:1;border:0;background:transparent;color:var(--muted)}
+.scopes button[aria-pressed=true],#world button{color:#042422;background:var(--teal)}
+#world button:disabled{opacity:.45;cursor:default}
+#world{max-width:920px;margin:auto;text-align:left}
+#world p{color:var(--muted);margin:10px 0}
+#world .steps{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0}
+#world label{display:grid;gap:6px;min-width:0;flex:1 1 260px}
+#world input,#world select{width:100%;max-width:100%;font:inherit}
+#world input::file-selector-button{background:#234561;color:white;padding:10px;border:none;border-radius:8px;cursor:pointer}
+#world output{display:block;color:var(--teal);font-weight:bold}
+body.global .hero-actions,body.global .format-note,body.global main,body.global .worker-mini,#world[hidden]{display:none!important}
+</style>
+<div class="scopes" aria-label="ขอบเขตรายชื่อ" role="group">
+<button id="global-tab" aria-pressed="true">ทั่วโลก</button><button id="thai-tab" aria-pressed="false">เฉพาะไทย · 520</button>
+</div>
+<section id="world" class="panel">
+<h2>รายชื่อทั่วโลกสำหรับ Digital Contact List</h2>
+<p>ดาวน์โหลดไฟล์ต้นฉบับแล้วเลือกไฟล์นั้นด้านล่าง เว็บจะแปลงข้อมูลในเครื่องของคุณโดยไม่อัปโหลดรายชื่อ</p>
+<div class="steps">
+<a href="https://radioid.net/static/user.csv" target="_blank" rel="noopener noreferrer">1 · รับ user.csv จาก RadioID.net ↗</a>
+<label>2 · เลือกไฟล์ที่ดาวน์โหลด<input id="global-file" type="file" accept=".csv,text/csv"></label>
+</div>
+<div class="steps">
+<label>3 · จำนวนรายชื่อในไฟล์ CPS<select id="capacity">
+<option value="0">ทั่วโลกทั้งหมด</option><option value="200000">สูงสุด 200,000 รายชื่อ</option><option value="500000">สูงสุด 500,000 รายชื่อ</option><option value="150000">สูงสุด 150,000 รายชื่อ</option></select></label>
+<button id="save-global" disabled>↓ ดาวน์โหลด CSV สำหรับ CPS</button>
+</div>
+<output id="global-result" role="status">รอเลือกไฟล์ user.csv</output>
+<p>ตรวจความจุ Digital Contacts ของเครื่องก่อนนำเข้า เมื่อจำกัดจำนวน ระบบจะเก็บรายชื่อไทยก่อน แล้วสุ่มแบบเป็นระบบตามสัดส่วนของแต่ละประเทศ โดยไม่ได้อิงความถี่ในการออกอากาศ</p>
+<p>ใน CPS เลือก Tool → Import → Digital Contact List แล้วเลือกไฟล์ CSV ที่แปลงแล้ว</p>
+</section>
+<section class="hero-actions format-actions" aria-label="การดำเนินการหลัก">
       <button type="button" class="action-card action-primary" id="fetch-btn">
         <span class="action-icon" aria-hidden="true">↓</span>
         <span><strong>ดึงข้อมูลล่าสุด</strong><small>Fetch Latest Database</small></span>
@@ -149,5 +183,51 @@
 </div>
 <script type="module" src="assets/app.js"></script>
 <script type="module" src="assets/thai-users.js"></script>
+<script type="module">
+const byId=id=>document.getElementById(id);
+const file=byId('global-file'),cap=byId('capacity'),save=byId('save-global'),status=byId('global-result');
+function switchArea(global){
+  document.body.classList.toggle('global',global);
+  byId('world').hidden=!global;
+  byId('global-tab').setAttribute('aria-pressed',global);
+  byId('thai-tab').setAttribute('aria-pressed',!global);
+  document.querySelector('.brand-chip').textContent=global?'DX':'520';
+}
+byId('global-tab').onclick=()=>switchArea(true);
+byId('thai-tab').onclick=()=>switchArea(false);
+let worker,stats;
+const fmt=n=>n.toLocaleString('en-US');
+function show(){
+ if(!stats)return;
+ const count=Math.min(+cap.value||stats.total,stats.total);
+ status.textContent='พบ '+fmt(stats.total)+' ID · ไทย '+fmt(stats.thai)+' · ส่งออก '+fmt(count)+' รายชื่อ'+(stats.skipped?' · ข้ามรายการซ้ำหรือไม่สมบูรณ์ '+fmt(stats.skipped):'')+(!+cap.value&&count>200000?' · เกิน 200,000 รายชื่อ โปรดตรวจความจุเครื่อง':'');
+}
+cap.onchange=show;
+function fail(msg){
+ worker?.terminate();stats=null;save.disabled=true;cap.disabled=false;file.value='';status.textContent=msg;
+}
+file.onchange=()=>{
+ worker?.terminate();stats=null;save.disabled=true;cap.disabled=false;
+ if(!file.files.length){status.textContent='รอเลือกไฟล์ user.csv';return;}
+ status.textContent='กำลังตรวจสอบรายชื่อ…';
+ worker=new Worker('./assets/world.js',{type:'module'});
+ worker.onerror=()=>fail('โหลดตัวแปลงไม่สำเร็จ กรุณารีเฟรชแล้วเลือกไฟล์อีกครั้ง');
+ worker.onmessage=({data})=>{
+   if(data.error)return fail(data.error);
+   if(data.blob){
+     const link=document.createElement('a');
+     link.href=URL.createObjectURL(data.blob);
+     link.download='DMR_World_'+Math.min(+cap.value||stats.total,stats.total)+'_'+new Date().toISOString().slice(0,10)+'.csv';
+     link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+   }else stats=data;
+   save.disabled=false;cap.disabled=false;show();
+ };
+ worker.postMessage({file:file.files[0]});
+};
+save.onclick=()=>{
+ save.disabled=true;cap.disabled=true;status.textContent='กำลังสร้างไฟล์ CPS…';
+ worker.postMessage({limit:+cap.value});
+};
+</script>
 </body>
 </html>
